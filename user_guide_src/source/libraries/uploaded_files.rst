@@ -343,6 +343,10 @@ Moving Files
     ``$fileName`` is NOT sanitized, so if you pass one, generate it yourself or sanitize it with
     :php:func:`sanitize_filename`.
 
+    On Windows, ``move()`` and ``store()`` reject names ending in a period or space or containing a colon, whether the
+    name was supplied by the caller or chosen by default. Sanitization alone does not remove these forms. Use a
+    generated name when possible.
+
     Sanitizing a client-provided filename does not make it safe to keep in a web-accessible directory where scripts can
     execute. Some web servers select a handler from any extension in a filename, including an extension before the final
     one. Keep uploads outside the public directory with ``store()`` when possible. If they must be public, disable script
@@ -356,7 +360,10 @@ the file to as the first parameter:
 
 .. literalinclude:: uploaded_files/016.php
 
-By default, the client-provided filename is sanitized and used.
+By default, the client-provided filename is sanitized and used. On Windows, an ``HTTPException`` is thrown if the
+name to be stored ends with a period or a space, or contains a colon. This also applies when you pass a name
+explicitly. Such names may be stored under a different filename or in an NTFS alternate data stream. Use a generated
+filename if the client-provided name is rejected.
 
 with New Filename
 -----------------
@@ -392,6 +399,7 @@ Moving an uploaded file can fail, with an ``HTTPException``, under several circu
 
 - the file has already been moved
 - the file did not upload successfully
+- on Windows, the filename ends with a period or a space, or contains a colon
 - the file move operation fails (e.g., improper permissions)
 
 Store Files
@@ -417,4 +425,5 @@ Moving an uploaded file can fail, with an ``HTTPException``, under several circu
 
 - the file has already been moved
 - the file did not upload successfully
+- on Windows, the supplied filename ends with a period or a space, or contains a colon
 - the file move operation fails (e.g., improper permissions)

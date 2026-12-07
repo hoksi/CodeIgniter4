@@ -502,6 +502,19 @@ You can also pass an array of multiple values as well:
 
 .. literalinclude:: query_builder/046.php
 
+.. warning:: The first parameter is treated as a field name or SQL expression, not as a
+    value. Identifier protection does not prevent SQL injection here, because expressions
+    such as subqueries and function calls are passed through unchanged. Never pass
+    user-supplied data to ``groupBy()`` without validating it against a list of allowed
+    columns.
+
+    .. code-block:: php
+
+        $allowed = ['title', 'date', 'category'];
+        $group   = in_array($group, $allowed, true) ? $group : 'title';
+
+        $builder->groupBy($group);
+
 $builder->distinct()
 --------------------
 
@@ -664,6 +677,19 @@ You can also pass your own string in the first parameter:
 Or multiple method calls can be made if you need multiple fields.
 
 .. literalinclude:: query_builder/068.php
+
+.. warning:: The first parameter is treated as a field name or SQL expression, not as a
+    value. Identifier protection does not prevent SQL injection here, because expressions
+    such as subqueries and function calls are passed through unchanged. Never pass
+    user-supplied data, such as a sort column from the query string, to ``orderBy()``
+    without validating it against a list of allowed columns.
+
+    .. code-block:: php
+
+        $allowed = ['title', 'name', 'created_at'];
+        $sort    = in_array($sort, $allowed, true) ? $sort : 'created_at';
+
+        $builder->orderBy($sort, $direction === 'asc' ? 'ASC' : 'DESC');
 
 If you choose the ``RANDOM`` direction option, then the first parameters will
 be ignored, unless you specify a numeric seed value.

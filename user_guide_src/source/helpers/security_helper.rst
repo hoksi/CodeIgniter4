@@ -31,7 +31,7 @@ The following functions are available:
 
     Backslashes are always removed. If ``$relativePath`` is ``true``, forward slashes are
     preserved to allow relative paths such as ``path/to/file.txt``, while parent-directory
-    sequences (``../``) are removed.
+    sequences (``../``) and leading forward slashes are removed.
 
     .. note:: When passing relative paths to this helper, use forward slashes (``/``) as
         directory separators, including on Windows.
@@ -45,8 +45,13 @@ The following functions are available:
     :returns:    The input string with no image tags
     :rtype:    string
 
-    This is a security function that will strip image tags from a string.
-    It leaves the image URL as plain text.
+    This function replaces image tags with their ``src`` values and removes tags
+    without ``src``. It does not sanitize HTML or escape the returned values. Use
+    appropriate escaping when displaying the result as text.
+
+    .. note:: If tag replacement fails or the iteration limit is reached, any
+        remaining ``<img`` prefixes are escaped as ``&lt;img``, so the result may
+        contain escaped tag text.
 
     Example:
 

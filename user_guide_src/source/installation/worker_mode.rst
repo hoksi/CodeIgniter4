@@ -47,13 +47,15 @@ In Worker Mode, the lifecycle changes dramatically:
 1. Worker process starts and performs one-time initialization:
 
    - Loads and parses all required files (cached in OPcache)
-   - Bootstraps framework: autoloader, configuration, services, routes
+   - Bootstraps framework: autoloader, configuration, services
    - Establishes database and cache connections
 
 2. For each incoming request:
 
    - Reuses existing connections and cached resources
    - Resets only request-specific state (superglobals, request/response objects)
+   - Reloads the route definitions, so the routes limited with the ``hostname`` or
+     ``subdomain`` options are matched against the current request
    - Processes request and sends response
    - Cleans up request-specific data
 
@@ -156,7 +158,7 @@ Scenario              Expected Improvement
 **Database queries**  Endpoints performing database queries typically see **2-3x**
                       improvements from connection reuse and reduced initialization
                       overhead.
-**Complex bootstrap** Applications with many services, routes, or configuration see
+**Complex bootstrap** Applications with many services or configuration see
                       the largest gains, as this overhead is eliminated entirely.
 ===================== =====================================================================
 
@@ -187,7 +189,7 @@ Option                      Type    Description
 **$persistentServices**     array   Services that persist across requests and are not reset. Services not
                                     in this list are destroyed after each request to prevent state leakage.
                                     Default: ``['autoloader', 'locator', 'exceptions', 'commands',
-                                    'codeigniter', 'superglobals', 'routes', 'cache']``
+                                    'codeigniter', 'superglobals', 'cache']``
 **$resetEventListeners**    array   Event names whose listeners are removed between requests. Use this
                                     when you register event listeners inside other event callbacks rather
                                     than at the top level of **Config/Events.php**, which would cause them
@@ -196,6 +198,8 @@ Option                      Type    Description
                                     ``true`` (default, recommended): Prevents memory leaks.
                                     ``false``: Relies on PHP's automatic garbage collection.
 =========================== ======= ======================================================================
+
+.. _worker-mode-persistent-services:
 
 Persistent Services
 ===================
@@ -208,13 +212,20 @@ Service          Purpose
 ================ ==========================================================================
 ``autoloader``   PSR-4 autoloading configuration. Safe to persist as class maps don't change.
 ``locator``      File locator for finding framework files. Caches file paths for performance.
-``exceptions``   Exception handler. Stateless, safe to reuse.
+``exceptions``   Exception handler. Its request state is cleared before each request.
 ``commands``     CLI commands registry. Only used during worker startup.
 ``codeigniter``  Main application instance. Orchestrates the request/response cycle.
 ``superglobals`` Superglobals wrapper. Properly isolated per request internally.
-``routes``       Router configuration. Route definitions don't change between requests.
 ``cache``        Cache service. Maintains connections to cache backends (Redis, Memcached).
 ================ ==========================================================================
+
+.. note:: The ``routes`` service is **not** persistent by default. ``RouteCollection``
+    reads the request host while it loads the route definitions, and drops the routes
+    limited with the ``hostname`` or ``subdomain`` options that do not match the current
+    request. A persistent route collection would keep the decision made for the first
+    request the worker served, so the routes restricted to a hostname would be reachable
+    from any host, or not reachable at all, until the worker restarted. The route
+    definitions are therefore loaded again for each request, as in traditional PHP.
 
 .. warning:: Adding services to ``$persistentServices`` without understanding their
     state management can cause data leakage between requests. Only persist services
@@ -333,4 +344,5 @@ Database connections are automatically managed:
 - Connections persist across requests for performance
 - Connections are validated at the start of each request
 - Failed connections are automatically re-established
-- Uncommitted transactions are automatically rolled back with a warning logged
+- Uncommitted transactions are rolled back at the end of each request, and an error is logged
+- If rollback fails, the connection is closed and reconnection is attempted before the next request

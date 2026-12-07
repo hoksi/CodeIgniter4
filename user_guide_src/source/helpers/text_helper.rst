@@ -362,8 +362,9 @@ The following functions are available:
     The first parameter is the text to extract an excerpt from, the second is the
     central word or phrase to count before and after. The third parameter is the
     number of characters to count before and after the central phrase. If no phrase
-    passed, the excerpt will include the first $radius characters with the ellipsis
-    at the end.
+    is passed, or if the phrase is not found in the text, it falls back to
+    extracting an excerpt of whole words from the beginning of the text based on
+    the radius with the ellipsis at the end.
 
     Example:
 

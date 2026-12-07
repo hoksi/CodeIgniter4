@@ -14,8 +14,11 @@ that you want the request to be::
         <input type="hidden" name="_method" value="PUT">
     </form>
 
-This form is converted into a PUT request and is a true PUT request as far as the routing and the IncomingRequest
-class are concerned.
+This form is converted into a PUT request and is a true PUT request as far as the routing,
+the IncomingRequest class, and :ref:`method-specific filters <filters-methods>` are
+concerned. For example, a POST form with ``_method=PUT`` runs filters configured for
+``PUT``, not those configured for ``POST``. If you configure CSRF or other security
+filters by method, include every method you need to protect.
 
 The form that you are using must be a POST request. GET requests cannot be spoofed.
 

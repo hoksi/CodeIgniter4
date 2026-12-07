@@ -106,7 +106,8 @@ The following functions are available:
     :returns: The flattened array
 
     This function flattens a multidimensional array to a single key-value array by using dots
-    as separators for the keys.
+    as separators for the keys. Numeric keys at the outer level are preserved without
+    renumbering.
 
     .. literalinclude:: array_helper/009.php
         :lines: 2-

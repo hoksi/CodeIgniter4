@@ -7,8 +7,11 @@ use CodeIgniter\Config\BaseConfig;
 class Filters extends BaseConfig
 {
     public $methods = [
-        'GET'  => ['csrf'],
-        'POST' => ['csrf'],
+        'GET'    => ['csrf'],
+        'POST'   => ['csrf'],
+        'PUT'    => ['csrf'],
+        'PATCH'  => ['csrf'],
+        'DELETE' => ['csrf'],
     ];
 
     // ...

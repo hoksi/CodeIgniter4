@@ -70,6 +70,10 @@ The following functions are available:
     The main benefit of using this tag rather than hard coding your own HTML is that
     it permits your site to be more portable in the event your URLs ever change.
 
+    .. note:: Since v4.7.7, ``form_open()`` automatically escapes the ``$action``
+        attribute value using ``esc()``. Pass a raw, unescaped URL or URI string; do
+        not pass values that are already HTML-escaped, as they will be escaped again.
+
     Here's a simple example:
 
     .. literalinclude:: form_helper/003.php
@@ -277,6 +281,18 @@ The following functions are available:
     ``form_dropdown()`` will produce an <optgroup> with the array key as the
     label.
 
+    **Automatic Selection from POST**
+
+    If no value is passed to ``$selected`` (or if it is an empty array),
+    ``form_dropdown()`` and ``form_multiselect()`` will attempt to infer the
+    selected option(s) directly from the current request's ``$_POST`` data using
+    the field name (trailing ``[]`` brackets are automatically stripped).
+
+    .. note:: This fallback only inspects ``$_POST`` from the current request. It
+        does not restore old input after a redirect with ``redirect()->withInput()``.
+        To restore submitted values after a redirect, pass ``set_value()`` or
+        ``old()`` to ``$selected`` explicitly.
+
 .. php:function:: form_multiselect([$name = ''[, $options = [][, $selected = [][, $extra = '']]]])
 
     :param    string    $name: Field name
@@ -294,6 +310,11 @@ The following functions are available:
     The parameter usage is identical to using :php:func:`form_dropdown()` above,
     except of course that the name of the field will need to use POST array
     syntax, e.g., foo[].
+
+    If ``$selected`` is omitted, selections are automatically inferred from
+    ``$_POST['shirts']``:
+
+    .. literalinclude:: form_helper/036.php
 
 .. php:function:: form_fieldset([$legend_text = ''[, $attributes = []]])
 

@@ -172,9 +172,14 @@ Regular expressions are also supported (case-insensitive):
 
 .. literalinclude:: security/008.php
 
-It is also possible to enable the CSRF filter only for specific methods:
+It is also possible to enable the CSRF filter only for specific methods. Include every
+method that needs CSRF protection, including methods reached through
+:doc:`method spoofing <../incoming/methodspoofing>`:
 
 .. literalinclude:: security/009.php
+
+The ``GET`` entry lets ``form_open()`` add a CSRF field to forms displayed on GET pages.
+The built-in CSRF filter verifies only POST, PUT, PATCH, and DELETE requests.
 
 .. Warning:: If you use ``$methods`` filters, you should :ref:`disable Auto Routing (Legacy) <use-defined-routes-only>`
     because :ref:`auto-routing-legacy` permits any HTTP method to access a controller.

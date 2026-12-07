@@ -183,6 +183,8 @@ URI paths, you can use an array of URI path patterns:
 
 .. literalinclude:: filters/007.php
 
+.. _filters-methods:
+
 $methods
 --------
 
@@ -193,10 +195,17 @@ $methods
 You can apply filters to all requests of a certain HTTP method, like ``POST``, ``GET``, ``PUT``, etc.
 It's value would be an array of filters to run:
 
+When a POST request uses :doc:`method spoofing <methodspoofing>`, ``$methods`` uses the
+spoofed method. For example, a POST form with ``_method=PUT`` runs the filters configured
+for ``PUT``, not those configured for ``POST``.
+
 .. literalinclude:: filters/008.php
 
 .. note:: Unlike the ``$globals`` or the
     ``$filters`` properties, these will only run as before filters.
+
+Incoming method tokens are matched case-insensitively to the uppercase keys, so ``post``
+and ``POST`` both select the ``POST`` filters.
 
 In addition to the standard HTTP methods, this also supports one special case: ``CLI``. The ``CLI`` method would apply to
 all requests that were run from the command line.

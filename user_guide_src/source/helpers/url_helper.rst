@@ -216,7 +216,9 @@ The following functions are available:
     different site than yours, which contains different configuration preferences.
     We use this for unit testing the framework itself.
 
-    .. note:: Attributes passed into the anchor function are automatically escaped to protected against XSS attacks.
+    .. note:: Attributes passed into the anchor function are automatically escaped to
+        protect against XSS attacks. Since v4.7.7, the URL is escaped too, so do not
+        pass an already HTML-escaped URL. The title is not escaped.
 
 .. php:function:: anchor_popup([$uri = ''[, $title = ''[, $attributes = false[, $altConfig = null]]]])
 
@@ -275,7 +277,9 @@ The following functions are available:
 
     .. literalinclude:: url_helper/012.php
 
-    .. note:: Attributes passed into the mailto function are automatically escaped to protected against XSS attacks.
+    .. note:: Attributes passed into the mailto function are automatically escaped to
+        protect against XSS attacks. Since v4.7.7, the email address is escaped too.
+        The title is not escaped.
 
 .. php:function:: safe_mailto($email[, $title = ''[, $attributes = '']])
 
@@ -288,6 +292,10 @@ The following functions are available:
     Identical to the :php:func:`mailto()` function except it writes an obfuscated
     version of the *mailto* tag using ordinal numbers written with JavaScript to
     help prevent the e-mail address from being harvested by spam bots.
+
+    .. note:: Attribute values from an array are encoded, and array keys that are
+        not valid HTML attribute names are skipped. Attributes passed as a string
+        are inserted as given, so do not put user input in them.
 
 .. php:function:: auto_link($str[, $type = 'both'[, $popup = false]])
 
@@ -320,7 +328,19 @@ The following functions are available:
 
     .. literalinclude:: url_helper/016.php
 
-    .. note:: The only URLs recognized are those that start with ``www.`` or with ``://``.
+    .. note:: URLs must start with ``www.`` or a URI scheme followed by ``://``
+        (for example, ``https://`` or ``ftp://``). A bare ``://`` is not
+        recognized. For security reasons, the ``javascript``, ``vbscript``, and
+        ``data`` schemes are not converted into links, regardless of letter case.
+
+    Matched URLs are HTML-escaped in both the link destination and the displayed
+    text. Existing HTML entities are preserved, but escaped quotes and angle
+    brackets at the end of a URL are not included in the link. URLs and e-mail
+    addresses inside HTML tags or comments are left unchanged, except when they
+    are wrapped in angle brackets, as in ``<https://example.com>``. This also
+    applies to unclosed tags and comments: a ``<`` followed by a letter, ``/``,
+    ``!``, or ``?`` with no closing ``>`` leaves the rest of the text unchanged.
+    Generated links are not processed again for e-mail addresses.
 
 .. php:function:: url_title($str[, $separator = '-'[, $lowercase = false]])
 

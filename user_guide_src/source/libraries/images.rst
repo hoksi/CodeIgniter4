@@ -100,8 +100,10 @@ only applies to JPEG and WebP images, will be ignored otherwise:
 .. note:: The parameter ``$quality`` for WebP can be used since v4.4.0.
 
 .. note:: When using ImageMagick, the target path passed to ``save()`` determines the output format by its extension.
-    ImageMagick may also interpret explicit format prefixes like ``jpg:filename.png``. If the target path is based on user
-    input, validate it against the formats your application allows, including any format prefix or extension.
+    If the target has no extension or an unsupported extension, the handler falls back to the image's
+    ``$imageType``. ImageMagick may also interpret explicit format prefixes like ``jpg:filename.png``. If the target path
+    is based on user input, validate it against the formats your application allows, including any format prefix or
+    extension.
 
 .. literalinclude:: images/005.php
 
@@ -165,7 +167,9 @@ The ``convert()`` method changes the library's internal indicator for the desire
 
   .. literalinclude:: images/009.php
 
-.. note:: ImageMagick already saves files in the type indicated by their extension, ignoring ``$imageType``.
+.. note:: When using ImageMagick, a supported target filename extension determines the output format and takes
+    precedence over ``$imageType``. If the target has no extension or an unsupported extension, the handler uses
+    ``$imageType`` instead.
 
 Fitting Images
 ==============
